@@ -4,10 +4,40 @@ FROM ${UBUNTU_IMAGE}
 # Modified by PastureStack contributors for independent maintenance and rebranding.
 
 COPY ubuntu-apt.lock /licenses/ubuntu-apt.lock
+COPY ubuntu-apt-security.lock /licenses/ubuntu-apt-security.lock
 COPY security/install-ubuntu-security-updates.sh /usr/local/lib/pasturestack/install-ubuntu-security-updates.sh
 COPY security/ubuntu-security-packages.lock /usr/share/pasturestack/ubuntu-security-packages.lock
 
 ADD --checksum=sha256:a7e3bf769aec16ba21ca39cba180d6d311dafcbae68346a05f137c5cc26c9ca6 https://security.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2_all.deb /tmp/ca-certificates.deb
+
+ADD --checksum=sha256:0de729b8fe0e1c67c04e8e8d5bd6e0420dbd47f75b93f0b71c8e740edc2d5ffc https://security.ubuntu.com/ubuntu/pool/main/a/apt/apt_3.2.1ubuntu0.1_amd64.deb /tmp/apt-amd64.deb
+ADD --checksum=sha256:94e5d41303265b66af0f8c70ade18bfb77260ad286edee6c8045faddef82b94c https://security.ubuntu.com/ubuntu/pool/main/a/apt/libapt-pkg7.0_3.2.1ubuntu0.1_amd64.deb /tmp/libapt-pkg7.0-amd64.deb
+ADD --checksum=sha256:195d94000a23c71f6661b4315d656650181d4ffedf3d3a36c6d158c3628d528a https://ports.ubuntu.com/ubuntu-ports/pool/main/a/apt/apt_3.2.1ubuntu0.1_arm64.deb /tmp/apt-arm64.deb
+ADD --checksum=sha256:a77e4bd3b761711d9d12ac4d17d9e05aaf7b6b754270831793943c6caa25e41f https://ports.ubuntu.com/ubuntu-ports/pool/main/a/apt/libapt-pkg7.0_3.2.1ubuntu0.1_arm64.deb /tmp/libapt-pkg7.0-arm64.deb
+RUN set -eux; \
+    native_arch=$(dpkg --print-architecture); \
+    test "${native_arch}" = "${DAPPER_HOST_ARCH}"; \
+    case "${native_arch}" in amd64|arm64) ;; *) exit 1 ;; esac; \
+    set --; \
+    while read -r arch package version bytes sha; do \
+        case "${arch}" in ''|'#'*) continue ;; esac; \
+        test "${arch}" = "${native_arch}" || continue; \
+        deb="/tmp/${package}-${arch}.deb"; \
+        test "$(dpkg-query -W -f='${db:Status-Status}' "${package}")" = installed; \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "${package}")" le "${version}"; \
+        test "$(dpkg-deb -f "${deb}" Package)" = "${package}"; \
+        test "$(dpkg-deb -f "${deb}" Version)" = "${version}"; \
+        test "$(dpkg-deb -f "${deb}" Architecture)" = "${arch}"; \
+        test "$(stat -c '%s' "${deb}")" = "${bytes}"; \
+        printf '%s  %s\n' "${sha}" "${deb}" | sha256sum -c -; \
+        set -- "$@" "${deb}"; \
+    done < /licenses/ubuntu-apt-security.lock; \
+    test "$#" -eq 2; \
+    DEBIAN_FRONTEND=noninteractive dpkg -i "$@"; \
+    test "$(dpkg-query -W -f='${Version}' apt)" = '3.2.1ubuntu0.1'; \
+    test "$(dpkg-query -W -f='${Version}' libapt-pkg7.0)" = '3.2.1ubuntu0.1'; \
+    rm -f /tmp/apt-*.deb /tmp/libapt-pkg7.0-*.deb
+
 
 ARG DAPPER_HOST_ARCH=amd64
 ARG GO_VERSION=1.27.4
