@@ -26,13 +26,13 @@ reject_marker() {
   fi
 }
 
-require_marker Dockerfile.dapper 'ARG GO_VERSION=1.27.3' EXTERNAL_DNS_GO_VERSION_NOT_CURRENT
+require_marker Dockerfile.dapper 'ARG GO_VERSION=1.27.4' EXTERNAL_DNS_GO_VERSION_NOT_CURRENT
 require_marker Dockerfile.dapper 'GO111MODULE=on' EXTERNAL_DNS_GO_MODULE_MODE_MISSING
 require_marker Dockerfile.dapper 'GOTOOLCHAIN=local' EXTERNAL_DNS_GO_TOOLCHAIN_NOT_LOCAL
 require_marker Dockerfile.dapper 'GOPROXY=off' EXTERNAL_DNS_GO_NETWORK_BUILD_NOT_DISABLED
 reject_marker Dockerfile.dapper 'GO111MODULE=off' EXTERNAL_DNS_LEGACY_GOPATH_MODE_PRESENT
-require_marker Dockerfile.dapper 'ARG GO_LINUX_AMD64_SHA256=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40' EXTERNAL_DNS_GO_AMD64_SHA_MISSING
-require_marker Dockerfile.dapper 'ARG GO_LINUX_ARM64_SHA256=a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49' EXTERNAL_DNS_GO_ARM64_SHA_MISSING
+require_marker Dockerfile.dapper 'ARG GO_LINUX_AMD64_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840' EXTERNAL_DNS_GO_AMD64_SHA_MISSING
+require_marker Dockerfile.dapper 'ARG GO_LINUX_ARM64_SHA256=3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92' EXTERNAL_DNS_GO_ARM64_SHA_MISSING
 require_marker Dockerfile.dapper 'ARG DOCKER_VERSION=29.9.2' EXTERNAL_DNS_DOCKER_VERSION_NOT_CURRENT
 require_marker Dockerfile.dapper 'ARG DOCKER_LINUX_AMD64_SHA256=9ac225999fd5e863f7694c728ef23d480616b1e5639328fa309befd4243d69eb' EXTERNAL_DNS_DOCKER_AMD64_SHA_MISSING
 require_marker Dockerfile.dapper 'ARG DOCKER_LINUX_ARM64_SHA256=873b3e0207857c3b2f28392fb922f3ea6efe37620c16d4d4aaf2fef409c90b73' EXTERNAL_DNS_DOCKER_ARM64_SHA_MISSING
@@ -55,7 +55,7 @@ require_marker scripts/version 'plain numeric semantic version' EXTERNAL_DNS_NUM
 require_marker scripts/package 'test "${legal_count}" -eq 59' EXTERNAL_DNS_LEGAL_COUNT_GATE_MISSING
 require_marker scripts/package 'mkdir -p ../dist' EXTERNAL_DNS_DIST_DIRECTORY_GATE_MISSING
 require_marker go.mod 'go 1.26.0' EXTERNAL_DNS_GO_MODULE_COMPATIBILITY_VERSION_MISSING
-require_marker go.mod 'toolchain go1.27.3' EXTERNAL_DNS_GO_TOOLCHAIN_VERSION_MISSING
+require_marker go.mod 'toolchain go1.27.4' EXTERNAL_DNS_GO_TOOLCHAIN_VERSION_MISSING
 require_marker go.mod 'github.com/aws/aws-sdk-go-v2/service/route53 v1.65.10' EXTERNAL_DNS_AWS_SDK_V2_ROUTE53_MISSING
 require_marker go.mod 'github.com/alibabacloud-go/alidns-20150109/v5 v5.6.0' EXTERNAL_DNS_ALIDNS_V5_MISSING
 require_marker vendor/modules.txt '# github.com/aws/aws-sdk-go-v2/service/route53 v1.65.10' EXTERNAL_DNS_AWS_SDK_V2_VENDOR_MISSING
@@ -176,5 +176,5 @@ if [ "$failure_count" -ne 0 ]; then
   exit 1
 fi
 
-printf 'EXTERNAL_DNS_SOURCE_GATES_OK go_min=1.26.0 toolchain=1.27.3 build=ubuntu-26.04 runtime=alpine-3.23 non_root=1 legal_files=%s endpoint_override=bounded\n' \
+printf 'EXTERNAL_DNS_SOURCE_GATES_OK go_min=1.26.0 toolchain=1.27.4 build=ubuntu-26.04 runtime=alpine-3.23 non_root=1 legal_files=%s endpoint_override=bounded\n' \
   "$legal_count"

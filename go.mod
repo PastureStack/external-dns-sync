@@ -2,7 +2,7 @@ module github.com/PastureStack/external-dns-sync
 
 go 1.26.0
 
-toolchain go1.27.3
+toolchain go1.27.4
 
 require (
 	github.com/alibabacloud-go/alidns-20150109/v5 v5.6.0
