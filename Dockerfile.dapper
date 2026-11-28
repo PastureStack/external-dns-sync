@@ -3,19 +3,50 @@ FROM ${UBUNTU_IMAGE}
 
 # Modified by PastureStack contributors for independent maintenance and rebranding.
 
+ARG DAPPER_HOST_ARCH=amd64
+
 COPY ubuntu-apt.lock /licenses/ubuntu-apt.lock
+COPY ubuntu-apt-security.lock /licenses/ubuntu-apt-security.lock
 COPY security/install-ubuntu-security-updates.sh /usr/local/lib/pasturestack/install-ubuntu-security-updates.sh
 COPY security/ubuntu-security-packages.lock /usr/share/pasturestack/ubuntu-security-packages.lock
 
-ADD --checksum=sha256:5b6326f1932cfd7be57130561dc78192f09ed9f58bfbe6606ed0c50510c3b6cd https://archive.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.1_all.deb /tmp/ca-certificates.deb
+ADD --checksum=sha256:a7e3bf769aec16ba21ca39cba180d6d311dafcbae68346a05f137c5cc26c9ca6 https://security.ubuntu.com/ubuntu/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2_all.deb /tmp/ca-certificates.deb
 
-ARG DAPPER_HOST_ARCH=amd64
-ARG GO_VERSION=1.27.3
-ARG DOCKER_VERSION=29.9.2
-ARG GO_LINUX_AMD64_SHA256=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40
-ARG GO_LINUX_ARM64_SHA256=a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49
-ARG DOCKER_LINUX_AMD64_SHA256=9ac225999fd5e863f7694c728ef23d480616b1e5639328fa309befd4243d69eb
-ARG DOCKER_LINUX_ARM64_SHA256=873b3e0207857c3b2f28392fb922f3ea6efe37620c16d4d4aaf2fef409c90b73
+ADD --checksum=sha256:0de729b8fe0e1c67c04e8e8d5bd6e0420dbd47f75b93f0b71c8e740edc2d5ffc https://security.ubuntu.com/ubuntu/pool/main/a/apt/apt_3.2.1ubuntu0.1_amd64.deb /tmp/apt-amd64.deb
+ADD --checksum=sha256:94e5d41303265b66af0f8c70ade18bfb77260ad286edee6c8045faddef82b94c https://security.ubuntu.com/ubuntu/pool/main/a/apt/libapt-pkg7.0_3.2.1ubuntu0.1_amd64.deb /tmp/libapt-pkg7.0-amd64.deb
+ADD --checksum=sha256:195d94000a23c71f6661b4315d656650181d4ffedf3d3a36c6d158c3628d528a https://ports.ubuntu.com/ubuntu-ports/pool/main/a/apt/apt_3.2.1ubuntu0.1_arm64.deb /tmp/apt-arm64.deb
+ADD --checksum=sha256:a77e4bd3b761711d9d12ac4d17d9e05aaf7b6b754270831793943c6caa25e41f https://ports.ubuntu.com/ubuntu-ports/pool/main/a/apt/libapt-pkg7.0_3.2.1ubuntu0.1_arm64.deb /tmp/libapt-pkg7.0-arm64.deb
+RUN set -eux; \
+    native_arch=$(dpkg --print-architecture); \
+    test "${native_arch}" = "${DAPPER_HOST_ARCH}"; \
+    case "${native_arch}" in amd64|arm64) ;; *) exit 1 ;; esac; \
+    set --; \
+    while read -r arch package version bytes sha; do \
+        case "${arch}" in ''|'#'*) continue ;; esac; \
+        test "${arch}" = "${native_arch}" || continue; \
+        deb="/tmp/${package}-${arch}.deb"; \
+        test "$(dpkg-query -W -f='${db:Status-Status}' "${package}")" = installed; \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "${package}")" le "${version}"; \
+        test "$(dpkg-deb -f "${deb}" Package)" = "${package}"; \
+        test "$(dpkg-deb -f "${deb}" Version)" = "${version}"; \
+        test "$(dpkg-deb -f "${deb}" Architecture)" = "${arch}"; \
+        test "$(stat -c '%s' "${deb}")" = "${bytes}"; \
+        printf '%s  %s\n' "${sha}" "${deb}" | sha256sum -c -; \
+        set -- "$@" "${deb}"; \
+    done < /licenses/ubuntu-apt-security.lock; \
+    test "$#" -eq 2; \
+    DEBIAN_FRONTEND=noninteractive dpkg -i "$@"; \
+    test "$(dpkg-query -W -f='${Version}' apt)" = '3.2.1ubuntu0.1'; \
+    test "$(dpkg-query -W -f='${Version}' libapt-pkg7.0)" = '3.2.1ubuntu0.1'; \
+    rm -f /tmp/apt-*.deb /tmp/libapt-pkg7.0-*.deb
+
+
+ARG GO_VERSION=1.27.4
+ARG DOCKER_VERSION=29.10.1
+ARG GO_LINUX_AMD64_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+ARG GO_LINUX_ARM64_SHA256=3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92
+ARG DOCKER_LINUX_AMD64_SHA256=061642059fa7f2ed9b2f04a327a951cff4249585cf04b2661c2a6539197c9962
+ARG DOCKER_LINUX_ARM64_SHA256=a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e
 ENV HOST_ARCH=${DAPPER_HOST_ARCH} ARCH=${DAPPER_HOST_ARCH}
 ENV DEBIAN_FRONTEND=noninteractive
 

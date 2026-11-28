@@ -26,7 +26,7 @@ while IFS= read -r entry || test -n "$entry"; do
     set -- "$@" "$entry"
 done < "$lock"
 if test "$#" -gt 0; then
-    printf 'Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/20261023T000000Z\nSuites: resolute-updates resolute-security\nComponents: main\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\nSnapshot: no\n' > "$tmp/security.sources"
+    printf 'Types: deb\nURIs: https://archive.ubuntu.com/ubuntu\nSuites: resolute-updates resolute-security\nComponents: main\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\nSnapshot: no\n' > "$tmp/security.sources"
     apt_security() {
         apt-get -o Dir::Etc::sourcelist="$tmp/security.sources" \
             -o Dir::Etc::sourceparts=- -o Acquire::https::CaInfo="$trusted_ca" \

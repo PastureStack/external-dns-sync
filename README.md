@@ -1,6 +1,6 @@
 <!-- Modified by PastureStack contributors for independent maintenance and rebranding. -->
 
-Current source builds use Go 1.27.3 with Go language minimum 1.26.0, selected `golang.org/x/net` v0.60.0 and its required `golang.org/x/sys` v0.48.0. The Ubuntu 26.04 builder pins CA package 20260816ubuntu0.26.04.1 without advancing other package snapshots; the Alpine 3.23 runtime pins CA package 20261020-r0. These inputs apply to newly built artifacts.
+Current source builds use Go 1.27.4 with Go language minimum 1.26.0, selected `golang.org/x/net` v0.60.0 and its required `golang.org/x/sys` v0.48.0. The Ubuntu 26.04 builder pins CA package 20260816ubuntu0.26.04.1 without advancing other package snapshots; the Alpine 3.23 runtime pins CA package 20261020-r0. These inputs apply to newly built artifacts.
 
 # External DNS Sync
 
@@ -20,10 +20,10 @@ for the neutral runtime contract.
 
 ## Release status
 
-The current public release is [v0.8.1](https://github.com/PastureStack/external-dns-sync/releases/tag/v0.8.1),
+The current public release is [v0.8.2](https://github.com/PastureStack/external-dns-sync/releases/tag/v0.8.2),
 built from producer `7ff253bd84c13fd6748b9ca9737370de9ff5535f`.
 The published Linux image is
-`ghcr.io/pasturestack/external-dns-sync:v0.8.1`, with manifest digest
+`ghcr.io/pasturestack/external-dns-sync:v0.8.2`, with manifest digest
 `sha256:0dd0a346573f1661abf920a0d87a153a312515882b16a8ef5983614fa725c751`.
 See the [official publication](https://github.com/PastureStack/external-dns-sync/actions/runs/39960962858)
 for artifact evidence. Catalog selection and managed-service upgrade acceptance
@@ -94,7 +94,7 @@ precedence for new deployments.
 
 ## Local build and test
 
-The project uses a containerized Go 1.27.3 module build with a committed
+The project uses a containerized Go 1.27.4 module build with a committed
 `vendor/modules.txt` dependency lock. Route 53 uses AWS SDK for Go v2
 `v1.65.10`; AliDNS uses Alibaba Cloud's maintained V2.0 SDK `v5.6.0`.
 The end-of-life AWS SDK for Go v1, Aliyungo, and the legacy `vendor.conf`
@@ -115,7 +115,7 @@ The published image's entrypoint and binary can be checked without contacting
 a provider:
 
 ```bash
-docker run --rm ghcr.io/pasturestack/external-dns-sync:v0.8.1 --help
+docker run --rm ghcr.io/pasturestack/external-dns-sync:v0.8.2 --help
 ```
 
 ## Runtime boundary

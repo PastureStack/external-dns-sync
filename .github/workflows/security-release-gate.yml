@@ -30,9 +30,9 @@ jobs:
     timeout-minutes: 75
     env:
       DAPPER_IMAGE: pasturestack/external-dns-sync-dapper:${{ github.sha }}
-      RUNTIME_IMAGE: ghcr.io/pasturestack/external-dns-sync:v0.8.1
-      TRIVY_IMAGE: aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969
-      VERSION_OVERRIDE: v0.8.1
+      RUNTIME_IMAGE: ghcr.io/pasturestack/external-dns-sync:v0.8.2
+      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+      VERSION_OVERRIDE: v0.8.2
 
     steps:
       - name: Check out candidate
@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$RELEASE_TAG" = 'v0.8.1'
+          test "$RELEASE_TAG" = 'v0.8.2'
           test -z "$(git status --porcelain)"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
@@ -102,7 +102,7 @@ jobs:
             --env ARCH=amd64 \
             --env "VERSION_OVERRIDE=$VERSION_OVERRIDE" \
             --env IMAGE_NAMESPACE=pasturestack \
-            --env TAG=v0.8.1 \
+            --env TAG=v0.8.2 \
             --env "REVISION_OVERRIDE=$GITHUB_SHA" \
             "$DAPPER_IMAGE" ci
           test -x bin/external-dns-sync
@@ -147,7 +147,7 @@ jobs:
           docker run --rm --entrypoint sh "$DAPPER_IMAGE" -lc \
             'docker --version; go version -m /usr/bin/docker' \
             > evidence/docker-cli-version.txt
-          grep -F 'Docker version 29.9.2' evidence/docker-cli-version.txt >/dev/null
+          grep -F 'Docker version 29.10.1' evidence/docker-cli-version.txt >/dev/null
           test -f package/third-party-licenses/github.com/aws/aws-sdk-go-v2/LICENSE.txt
           test -f package/third-party-licenses/github.com/aws/aws-sdk-go-v2/NOTICE.txt
           test -f package/third-party-licenses/github.com/alibabacloud-go/alidns-20150109/v5/LICENSE
@@ -239,7 +239,9 @@ jobs:
 
           # The reviewed package is only user-space Linux API headers inside
           # the disposable builder; no kernel image or modules can be present.
-          grep -F $'linux-libc-dev:amd64\t7.0.0-38.38' evidence/dapper-dpkg.tsv >/dev/null
+          grep -F $'linux-libc-dev:amd64\t7.0.0-44.44' evidence/dapper-dpkg.tsv >/dev/null
+          python3 -B .github/scripts/test_header_payload.py
+          bash .github/scripts/check-header-payload.sh "$DAPPER_IMAGE" > evidence/header-installed-payload.json
           if grep -Eq '^linux-(image|modules)([-:]|[[:space:]])' evidence/dapper-dpkg.tsv; then
             printf 'Unexpected Linux kernel runtime package in Dapper image\n' >&2
             exit 1
@@ -331,7 +333,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-          TESTED_IMAGE: ghcr.io/pasturestack/external-dns-sync:v0.8.1
+          TESTED_IMAGE: ghcr.io/pasturestack/external-dns-sync:v0.8.2
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
