@@ -30,9 +30,9 @@ jobs:
     timeout-minutes: 75
     env:
       DAPPER_IMAGE: pasturestack/external-dns-sync-dapper:${{ github.sha }}
-      RUNTIME_IMAGE: ghcr.io/pasturestack/external-dns-sync:v0.8.1
+      RUNTIME_IMAGE: ghcr.io/pasturestack/external-dns-sync:v0.8.2
       TRIVY_IMAGE: aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969
-      VERSION_OVERRIDE: v0.8.1
+      VERSION_OVERRIDE: v0.8.2
 
     steps:
       - name: Check out candidate
@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$RELEASE_TAG" = 'v0.8.1'
+          test "$RELEASE_TAG" = 'v0.8.2'
           test -z "$(git status --porcelain)"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
@@ -102,7 +102,7 @@ jobs:
             --env ARCH=amd64 \
             --env "VERSION_OVERRIDE=$VERSION_OVERRIDE" \
             --env IMAGE_NAMESPACE=pasturestack \
-            --env TAG=v0.8.1 \
+            --env TAG=v0.8.2 \
             --env "REVISION_OVERRIDE=$GITHUB_SHA" \
             "$DAPPER_IMAGE" ci
           test -x bin/external-dns-sync
@@ -331,7 +331,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-          TESTED_IMAGE: ghcr.io/pasturestack/external-dns-sync:v0.8.1
+          TESTED_IMAGE: ghcr.io/pasturestack/external-dns-sync:v0.8.2
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"

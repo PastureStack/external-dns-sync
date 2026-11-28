@@ -20,10 +20,10 @@ for the neutral runtime contract.
 
 ## Release status
 
-The current public release is [v0.8.1](https://github.com/PastureStack/external-dns-sync/releases/tag/v0.8.1),
+The current public release is [v0.8.2](https://github.com/PastureStack/external-dns-sync/releases/tag/v0.8.2),
 built from producer `7ff253bd84c13fd6748b9ca9737370de9ff5535f`.
 The published Linux image is
-`ghcr.io/pasturestack/external-dns-sync:v0.8.1`, with manifest digest
+`ghcr.io/pasturestack/external-dns-sync:v0.8.2`, with manifest digest
 `sha256:0dd0a346573f1661abf920a0d87a153a312515882b16a8ef5983614fa725c751`.
 See the [official publication](https://github.com/PastureStack/external-dns-sync/actions/runs/39960962858)
 for artifact evidence. Catalog selection and managed-service upgrade acceptance
@@ -115,7 +115,7 @@ The published image's entrypoint and binary can be checked without contacting
 a provider:
 
 ```bash
-docker run --rm ghcr.io/pasturestack/external-dns-sync:v0.8.1 --help
+docker run --rm ghcr.io/pasturestack/external-dns-sync:v0.8.2 --help
 ```
 
 ## Runtime boundary
