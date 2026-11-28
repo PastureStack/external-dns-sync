@@ -3,6 +3,8 @@ FROM ${UBUNTU_IMAGE}
 
 # Modified by PastureStack contributors for independent maintenance and rebranding.
 
+ARG DAPPER_HOST_ARCH=amd64
+
 COPY ubuntu-apt.lock /licenses/ubuntu-apt.lock
 COPY ubuntu-apt-security.lock /licenses/ubuntu-apt-security.lock
 COPY security/install-ubuntu-security-updates.sh /usr/local/lib/pasturestack/install-ubuntu-security-updates.sh
@@ -39,7 +41,6 @@ RUN set -eux; \
     rm -f /tmp/apt-*.deb /tmp/libapt-pkg7.0-*.deb
 
 
-ARG DAPPER_HOST_ARCH=amd64
 ARG GO_VERSION=1.27.4
 ARG DOCKER_VERSION=29.10.1
 ARG GO_LINUX_AMD64_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
